@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Static &amp; Stillness</title>
+  <style>
+    :root {
+      --bg: #1c2226;
+      --text: #e6e3dc;
+      --muted: rgba(230, 227, 220, 0.65);
+      --link-bg: rgba(255, 255, 255, 0.05);
+      --link-bg-hover: rgba(215, 226, 221, 0.14);
+      --link-border: rgba(215, 226, 221, 0.25);
+      --link-border-hover: rgba(215, 226, 221, 0.55);
+      --link-text: #d7e2dd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.1rem;
+      line-height: 1.75;
+      padding: 2.5rem 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    main {
+      width: 100%;
+      max-width: 38rem;
+      margin: 0 auto;
+    }
+
+    .passage {
+      animation: gentleFadeIn 900ms ease-out both;
+    }
+
+    .passage p {
+      margin: 0 0 1.25rem;
+    }
+
+    .mantra {
+      font-style: italic;
+      font-size: 1.22rem;
+      color: #f2efe9;
+      border-left: 2px solid rgba(215, 226, 221, 0.35);
+      padding-left: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .choices {
+      margin-top: 1.75rem;
+    }
+
+    button.choice {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 0.75rem 0;
+      padding: 0.85rem 1.1rem;
+      font-family: inherit;
+      font-size: 1.02rem;
+      line-height: 1.45;
+      color: var(--link-text);
+      background-color: var(--link-bg);
+      border: 1px solid var(--link-border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 250ms ease, border-color 250ms ease;
+    }
+
+    button.choice:hover,
+    button.choice:focus-visible {
+      background-color: var(--link-bg-hover);
+      border-color: var(--link-border-hover);
+      outline: none;
+    }
+
+    button.secondary {
+      background: transparent;
+      border: none;
+      padding: 0.4rem 0;
+      margin-top: 1.25rem;
+      color: var(--muted);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    button.secondary:hover,
+    button.secondary:focus-visible {
+      color: var(--text);
+      outline: none;
+    }
+
+    @keyframes gentleFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .passage {
+        animation: none;
+      }
+      button.choice {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="app" aria-live="polite"></main>
+
+  <script>
+    const passages = {
+      arrival: {
+        paragraphs: [
+          "You opened this before you reacted. That already counts as the hardest move.",
+          "Don't fix anything yet. Just tell me where the static is pulling you:"
+        ],
+        choices: [
+          { label: "Option A — Fight (tight jaw, sharp edge, ready to push back)", target: "fightPause" },
+          { label: "Option B — Flight (racing thoughts, tight chest, wanting to bolt)", target: "flightPause" },
+          { label: "Option C — Freeze (heavy limbs, blank stare, numb or checked out)", target: "freezePause" }
+        ],
+        secondary: { label: "About & wellness note", target: "about" }
+      },
+      fightPause: {
+        paragraphs: [
+          "The urge right now is fast and loud: fix it, argue back, clear the air immediately.",
+          "For the next ten seconds, freeze that impulse. Let your hands drop off the keyboard or away from your phone screen. You aren't saying no to the problem—you're just refusing to let adrenaline drive."
+        ],
+        choices: [
+          { label: "Take one step back", target: "observe" }
+        ]
+      },
+      flightPause: {
+        paragraphs: [
+          "Everything inside you wants an exit ramp—leave the room, close the tab, disappear from the conversation.",
+          "You don't have to stay forever. Just pause right where your feet are for ten seconds. Don't run from the feeling while it's wearing the steering wheel."
+        ],
+        choices: [
+          { label: "Take one step back", target: "observe" }
+        ]
+      },
+      freezePause: {
+        paragraphs: [
+          "Your brain hit the mute switch. Everything feels foggy, heavy, or far away.",
+          "You don't have to snap out of it or pretend you're energized. Just pause and let the quiet be neutral for ten seconds instead of a trap."
+        ],
+        choices: [
+          { label: "Take one step back", target: "observe" }
+        ]
+      },
+      observe: {
+        paragraphs: [
+          "Now zoom out one notch, like you're watching this scene from across the room instead of standing in the middle of the fire.",
+          "What is the loudest thing happening right now?"
+        ],
+        choices: [
+          { label: "My body (heart racing, tight throat, heavy shoulders)", target: "checkBody" },
+          { label: "My thoughts (a loop, a worst-case story, an argument)", target: "checkThoughts" },
+          { label: "The room around me (noise, people, pressure)", target: "checkRoom" }
+        ]
+      },
+      checkBody: {
+        paragraphs: [
+          "Pick one spot that's holding tension—jaw, shoulders, stomach, hands. Exhale once and let it drop by just 10%. Not completely relaxed. Just 10% softer."
+        ],
+        choices: [
+          { label: "What's the smallest wise move?", target: "proceed" }
+        ]
+      },
+      checkThoughts: {
+        paragraphs: [
+          'Notice the loudest sentence playing in your head right now. Put the words "I notice I\'m having the thought that..." in front of it. It\'s a radio broadcast, not a courtroom verdict.'
+        ],
+        choices: [
+          { label: "What's the smallest wise move?", target: "proceed" }
+        ]
+      },
+      checkRoom: {
+        paragraphs: [
+          "Name one plain, boring detail in front of you—a chair leg, a smudge on the glass, a color on the wall. That's the actual present moment. Everything else is a projection."
+        ],
+        choices: [
+          { label: "What's the smallest wise move?", target: "proceed" }
+        ]
+      },
+      proceed: {
+        paragraphs: [
+          "You paused. You looked around. The game did its job—now your actual life gets the mic back.",
+          "Pick one move for the next five minutes:"
+        ],
+        choices: [
+          { label: 'Say "Let me get back to you on that"', target: "endDelay" },
+          { label: "Do one quiet reset (water, exhale, step outside)", target: "endReset" },
+          { label: "Keep going, just 10% slower", target: "endSlower" }
+        ]
+      },
+      endDelay: {
+        paragraphs: [
+          "You bought yourself breathing room without burning a bridge."
+        ],
+        choices: [
+          { label: "Step back into the room", target: "closing" }
+        ]
+      },
+      endReset: {
+        paragraphs: [
+          "Five quiet minutes won't break your day, and it might save the rest of it."
+        ],
+        choices: [
+          { label: "Step back into the room", target: "closing" }
+        ]
+      },
+      endSlower: {
+        paragraphs: [
+          "You don't need a dramatic turnaround. Just lower the speed one notch and rejoin the room."
+        ],
+        choices: [
+          { label: "Step back into the room", target: "closing" }
+        ]
+      },
+      closing: {
+        paragraphs: [
+          "You don't have to handle the whole afternoon with perfect grace—just this next breath, then the next honest choice. Even clunky pauses count."
+        ],
+        mantra: "This is a moment, not the whole story.",
+        afterMantra: "Look up, set the screen down, and let the real room go first."
+      },
+      about: {
+        paragraphs: [
+          "Static & Stillness is a short, pocket-sized grounding piece designed to help you pause before reacting when stress pulls you toward fight, flight, or freeze.",
+          "It is inspired by everyday mindfulness and distress-tolerance ideas, written in plain language for real-world moments—at a desk, in a parked car, or between conversations.",
+          "Wellness note: This is a self-guided reflection and grounding tool, not medical care, diagnosis, psychotherapy, or crisis support. If you are in immediate danger or need urgent help, please reach out to a licensed professional or local emergency/crisis resources."
+        ],
+        choices: [
+          { label: "Back to the start", target: "arrival" }
+        ]
+      }
+    };
+
+    const app = document.getElementById("app");
+
+    function render(key) {
+      const data = passages[key];
+      const container = document.createElement("section");
+      container.className = "passage";
+
+      data.paragraphs.forEach((text) => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        container.appendChild(p);
+      });
+
+      if (data.mantra) {
+        const m = document.createElement("p");
+        m.className = "mantra";
+        m.textContent = data.mantra;
+        container.appendChild(m);
+      }
+
+      if (data.afterMantra) {
+        const p = document.createElement("p");
+        p.textContent = data.afterMantra;
+        container.appendChild(p);
+      }
+
+      if (data.choices && data.choices.length) {
+        const choicesWrap = document.createElement("div");
+        choicesWrap.className = "choices";
+        data.choices.forEach((choice) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice";
+          btn.textContent = choice.label;
+          btn.addEventListener("click", () => render(choice.target));
+          choicesWrap.appendChild(btn);
+        });
+        container.appendChild(choicesWrap);
+      }
+
+      if (data.secondary) {
+        const sec = document.createElement("button");
+        sec.type = "button";
+        sec.className = "secondary";
+        sec.textContent = data.secondary.label;
+        sec.addEventListener("click", () => render(data.secondary.target));
+        container.appendChild(sec);
+      }
+
+      app.innerHTML = "";
+      app.appendChild(container);
+    }
+
+    render("arrival");
+  </script>
+</body>
+</html>
