@@ -7,15 +7,15 @@
   <style>
     :root {
       --bg: #232b2a;
-      --surface: rgba(244, 239, 230, 0.06);
+      --surface: rgba(244, 239, 230, 0.08);
       --text: #efeae0;
-      --muted: rgba(239, 234, 224, 0.72);
+      --muted: rgba(239, 234, 224, 0.74);
       --sage: #9bb8a8;
       --amber: #e3c28d;
-      --border: rgba(239, 234, 224, 0.18);
-      --border-strong: rgba(155, 184, 168, 0.55);
-      --btn-bg: rgba(239, 234, 224, 0.07);
-      --btn-hover: rgba(155, 184, 168, 0.18);
+      --border: rgba(239, 234, 224, 0.2);
+      --border-strong: rgba(155, 184, 168, 0.6);
+      --btn-bg: rgba(239, 234, 224, 0.08);
+      --btn-hover: rgba(155, 184, 168, 0.2);
     }
 
     * { box-sizing: border-box; }
@@ -23,7 +23,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at top, #2e3a38 0%, var(--bg) 65%);
+      background: radial-gradient(circle at top, #2e3a38 0%, var(--bg) 68%);
       color: var(--text);
       font-family: Georgia, "Times New Roman", serif;
       font-size: 1.06rem;
@@ -33,16 +33,12 @@
       justify-content: center;
     }
 
-    main {
-      width: 100%;
-      max-width: 40rem;
-    }
+    main { width: 100%; max-width: 40rem; }
 
-    /* Supporter + Safe Place layered card */
     .supporter-card {
       position: relative;
       overflow: hidden;
-      padding: 1.15rem 1.15rem 1rem;
+      padding: 1.15rem;
       border-radius: 16px;
       background-color: #26312f;
       background-size: cover;
@@ -56,33 +52,41 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(22, 28, 27, 0.62) 0%, rgba(22, 28, 27, 0.84) 100%);
+      background: linear-gradient(180deg, rgba(20, 26, 25, 0.58) 0%, rgba(20, 26, 25, 0.84) 100%);
       pointer-events: none;
     }
 
-    .supporter-card > * {
-      position: relative;
-      z-index: 1;
-    }
+    .supporter-card > * { position: relative; z-index: 1; }
 
     .supporter-card.warm-pulse {
-      border-color: rgba(227, 194, 141, 0.6);
-      box-shadow: 0 0 26px rgba(227, 194, 141, 0.16);
+      border-color: rgba(227, 194, 141, 0.65);
+      box-shadow: 0 0 26px rgba(227, 194, 141, 0.18);
     }
 
-    .supporter-top {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
+    .scene-beach {
+      background-image: linear-gradient(180deg, #4b747e 0%, #b89b80 54%, #2c5864 55%, #1d3c45 80%, #9f8465 81%, #7e6850 100%);
     }
+    .scene-mountains {
+      background-image: linear-gradient(180deg, #273746 0%, #6d6563 58%, #2d3e46 59%, #1c292f 100%);
+    }
+    .scene-campfire {
+      background-image: radial-gradient(circle at 50% 82%, rgba(235, 146, 66, 0.65) 0%, rgba(92, 54, 36, 0.72) 42%, #181e24 85%);
+    }
+    .scene-porch {
+      background-image: radial-gradient(circle at 22% 28%, rgba(242, 205, 140, 0.45) 0%, rgba(56, 59, 52, 0.75) 55%, #2a231e 100%);
+    }
+    .scene-forest {
+      background-image: linear-gradient(180deg, #23382e 0%, #466652 55%, #1b2d24 100%);
+    }
+
+    .supporter-top { display: flex; align-items: center; gap: 1rem; }
 
     .photo-btn {
-      position: relative;
       width: 70px;
       height: 70px;
       border-radius: 999px;
       border: 2px solid var(--amber);
-      background: rgba(24, 30, 29, 0.65);
+      background: rgba(24, 30, 29, 0.7);
       padding: 0;
       overflow: hidden;
       cursor: pointer;
@@ -93,22 +97,12 @@
       color: var(--amber);
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 0.72rem;
-      text-align: center;
       line-height: 1.2;
     }
 
-    .photo-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .photo-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .supporter-meta {
-      flex: 1;
-      min-width: 0;
-    }
-
+    .supporter-meta { flex: 1; min-width: 0; }
     .supporter-label {
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 0.76rem;
@@ -117,22 +111,14 @@
       color: var(--amber);
       margin-bottom: 0.12rem;
     }
-
-    .supporter-reminder {
-      font-size: 0.98rem;
-      color: #f6f2ea;
-      margin: 0;
-      font-style: italic;
-    }
-
+    .supporter-reminder { font-size: 0.98rem; color: #f6f2ea; margin: 0; font-style: italic; }
     .safe-place-tag {
       display: inline-block;
       margin-top: 0.35rem;
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 0.74rem;
-      color: rgba(239, 234, 224, 0.78);
+      color: rgba(239, 234, 224, 0.8);
     }
-
     .supporter-actions {
       display: flex;
       gap: 0.9rem;
@@ -145,15 +131,11 @@
       margin-top: 0.95rem;
       padding: 0.95rem;
       border-radius: 12px;
-      background: rgba(20, 26, 25, 0.88);
+      background: rgba(18, 24, 23, 0.92);
       border: 1px solid var(--border);
       display: none;
     }
-
-    .edit-panel.open {
-      display: block;
-    }
-
+    .edit-panel.open { display: block; }
     .edit-section-title {
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 0.76rem;
@@ -162,40 +144,21 @@
       color: var(--amber);
       margin: 0 0 0.55rem;
     }
-
-    .field-label {
-      display: block;
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 0.25rem;
-    }
-
-    .text-input,
-    .textarea-input {
+    .field-label { display: block; font-family: system-ui, -apple-system, sans-serif; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .text-input, .textarea-input {
       width: 100%;
       padding: 0.55rem 0.75rem;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.28);
+      background: rgba(0, 0, 0, 0.3);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 0.9rem;
       margin-bottom: 0.7rem;
     }
+    .textarea-input { min-height: 60px; resize: vertical; }
 
-    .textarea-input {
-      min-height: 60px;
-      resize: vertical;
-    }
-
-    .scene-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.5rem;
-      margin-bottom: 0.7rem;
-    }
-
+    .scene-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.7rem; }
     .scene-btn {
       padding: 0.55rem 0.4rem;
       border-radius: 10px;
@@ -205,27 +168,10 @@
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 0.8rem;
       cursor: pointer;
-      transition: background-color 180ms ease, border-color 180ms ease;
     }
+    .scene-btn.active { border-color: var(--amber); background: rgba(227, 194, 141, 0.22); color: #fff; }
 
-    .scene-btn:hover {
-      background: rgba(155, 184, 168, 0.16);
-    }
-
-    .scene-btn.active {
-      border-color: var(--amber);
-      background: rgba(227, 194, 141, 0.2);
-      color: #fff;
-    }
-
-    .edit-buttons {
-      display: flex;
-      gap: 0.55rem;
-      flex-wrap: wrap;
-      align-items: center;
-      margin-top: 0.35rem;
-    }
-
+    .edit-buttons { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; }
     .small-btn {
       padding: 0.45rem 0.85rem;
       border-radius: 8px;
@@ -236,20 +182,9 @@
       font-size: 0.84rem;
       cursor: pointer;
     }
+    .small-btn.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
 
-    .small-btn.ghost {
-      background: transparent;
-      border-color: var(--border);
-      color: var(--muted);
-    }
-
-    /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 0.45rem;
-      margin-bottom: 1.25rem;
-    }
-
+    .tabs { display: flex; gap: 0.45rem; margin-bottom: 1.25rem; }
     .tab-btn {
       flex: 1;
       padding: 0.55rem 0.6rem;
@@ -261,23 +196,16 @@
       font-size: 0.86rem;
       cursor: pointer;
     }
-
-    .tab-btn.active {
-      background: rgba(155, 184, 168, 0.18);
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
+    .tab-btn.active { background: rgba(155, 184, 168, 0.18); border-color: var(--border-strong); color: var(--text); }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 1.5rem 1.35rem;
-      animation: fadeIn 650ms ease-out both;
+      animation: fadeIn 500ms ease-out both;
     }
-
     .card p { margin: 0 0 1.05rem; }
-
     .mantra {
       font-style: italic;
       font-size: 1.18rem;
@@ -300,23 +228,11 @@
       font-family: inherit;
       font-size: 1rem;
       cursor: pointer;
-      transition: background-color 200ms ease, border-color 200ms ease;
     }
-
-    button.choice:hover:not(:disabled) {
-      background: var(--btn-hover);
-      border-color: var(--border-strong);
-    }
-
+    button.choice:hover:not(:disabled) { background: var(--btn-hover); border-color: var(--border-strong); }
     button.choice:disabled { opacity: 0.45; cursor: default; }
 
-    .chip-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin: 1rem 0;
-    }
-
+    .chip-group { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
     button.chip {
       padding: 0.48rem 0.85rem;
       border-radius: 999px;
@@ -327,42 +243,96 @@
       font-size: 0.86rem;
       cursor: pointer;
     }
+    button.chip.selected { background: rgba(155, 184, 168, 0.25); border-color: var(--border-strong); }
 
-    button.chip.selected {
-      background: rgba(155, 184, 168, 0.24);
-      border-color: var(--border-strong);
-    }
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin: 0.75rem 0 0.4rem; }
+    .progress-fill { width: 0%; height: 100%; background: var(--sage); transition: width 1000ms linear; }
+    .muted-note { font-family: system-ui, -apple-system, sans-serif; font-size: 0.84rem; color: var(--muted); }
 
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-      margin: 0.75rem 0 0.4rem;
-    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; margin: 1rem 0 1.25rem; }
+    .stat-box { padding: 0.85rem; border-radius: 12px; background: rgba(0, 0, 0, 0.18); border: 1px solid var(--border); text-align: center; font-family: system-ui, -apple-system, sans-serif; }
+    .stat-num { font-size: 1.4rem; color: var(--amber); font-weight: 600; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
 
-    .progress-fill {
-      width: 0%;
-      height: 100%;
-      background: var(--sage);
-      transition: width 1000ms linear;
-    }
+    .row-actions { display: flex; gap: 0.85rem; flex-wrap: wrap; margin-top: 1rem; }
+    button.link-btn { background: none; border: none; padding: 0; color: rgba(239, 234, 224, 0.84); font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; text-decoration: underline; cursor: pointer; }
 
-    .muted-note {
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
+    .lesson-item { padding: 0.95rem 1rem; border-radius: 12px; border: 1px solid var(--border); background: rgba(0, 0, 0, 0.16); margin-bottom: 0.75rem; }
+    .lesson-item h3 { margin: 0 0 0.35rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.95rem; color: var(--amber); }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.65rem;
-      margin: 1rem 0 1.25rem;
-    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="supporter-card scene-beach" id="supporterCard" aria-label="Your anchor and safe place">
+      <div class="supporter-top">
+        <button type="button" class="photo-btn" id="photoTrigger" title="Tap for a warm reminder">
+          <span id="photoPlaceholder">+ Add<br/>photo</span>
+          <img id="supporterImg" alt="Your biggest fan" style="display:none;" />
+        </button>
+        <div class="supporter-meta">
+          <div class="supporter-label" id="supporterLabel">Your Anchor</div>
+          <p class="supporter-reminder" id="supporterReminder">"You are loved unconditionally—even on loud, messy days."</p>
+          <span class="safe-place-tag" id="safePlaceTag">Safe place: Beach</span>
+          <div class="supporter-actions">
+            <button type="button" class="link-btn" id="toggleSupporterEdit">Edit anchor &amp; photo</button>
+            <button type="button" class="link-btn" id="togglePlaceEdit">Change safe place</button>
+          </div>
+        </div>
+      </div>
 
-    .stat-box {
-      padding: 0.85rem;
-      border-radius: 12px;
-      background: rgba(0, 0, 0,
+      <div class="edit-panel" id="supporterPanel">
+        <div class="edit-section-title">Your Biggest Fan / Supporter</div>
+        <input type="file" id="photoInput" accept="image/*" style="display:none;" />
+        <label class="field-label" for="nameInput">Who is in your corner? (parent, sibling, partner, friend, pet…)</label>
+        <input type="text" id="nameInput" class="text-input" placeholder="e.g., Mom, Leo the dog, Best friend" maxlength="40" />
+
+        <label class="field-label" for="reminderInput">Reminder of unconditional love</label>
+        <textarea id="reminderInput" class="textarea-input" placeholder="e.g., You don't have to earn rest. I'm proud of you just for being here." maxlength="180"></textarea>
+
+        <div class="edit-buttons">
+          <button type="button" class="small-btn" id="uploadPhotoBtn">Choose photo</button>
+          <button type="button" class="small-btn" id="saveSupporterBtn">Save</button>
+          <button type="button" class="small-btn ghost" id="removePhotoBtn">Remove photo</button>
+          <button type="button" class="small-btn ghost" id="closeSupporterBtn">Close</button>
+        </div>
+        <p class="muted-note" style="margin:0.55rem 0 0;">Stored privately on this device only—never uploaded anywhere.</p>
+      </div>
+
+      <div class="edit-panel" id="placePanel">
+        <div class="edit-section-title">Your Safe Place</div>
+        <input type="file" id="placePhotoInput" accept="image/*" style="display:none;" />
+        <div class="scene-grid" id="sceneGrid">
+          <button type="button" class="scene-btn" data-scene="beach">Beach</button>
+          <button type="button" class="scene-btn" data-scene="mountains">Mountains</button>
+          <button type="button" class="scene-btn" data-scene="campfire">Campfire</button>
+          <button type="button" class="scene-btn" data-scene="porch">Porch</button>
+          <button type="button" class="scene-btn" data-scene="forest">Forest</button>
+          <button type="button" class="scene-btn" id="uploadPlaceBtn">+ Upload</button>
+        </div>
+        <div class="edit-buttons">
+          <button type="button" class="small-btn ghost" id="closePlaceBtn">Done</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Sections">
+      <button type="button" class="tab-btn active" data-tab="reset">Reset</button>
+      <button type="button" class="tab-btn" data-tab="learn">Learn</button>
+      <button type="button" class="tab-btn" data-tab="today">Today</button>
+    </nav>
+
+    <section id="panel"></section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "static_stillness_v4_1";
+      const SCENE_LABELS = {
+        beach: "Beach",
+        mountains: "Mountains",
+        campfire: "Campfire",
+        porch: "Porch",
+        forest: "Forest"
+      };
