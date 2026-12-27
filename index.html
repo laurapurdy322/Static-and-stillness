@@ -35,6 +35,20 @@
 
     main { width: 100%; max-width: 40rem; }
 
+    /* Error guard (hidden unless an error happens) */
+    #errBox {
+      display: none;
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      background: rgba(180, 60, 60, 0.28);
+      border: 1px solid rgba(255, 140, 140, 0.55);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.85rem;
+      color: #ffe2e2;
+    }
+
+    /* Anchor + Safe Place card */
     .supporter-card {
       position: relative;
       overflow: hidden;
@@ -265,6 +279,8 @@
 </head>
 <body>
   <main>
+    <div id="errBox"></div>
+
     <section class="supporter-card scene-beach" id="supporterCard" aria-label="Your anchor and safe place">
       <div class="supporter-top">
         <button type="button" class="photo-btn" id="photoTrigger" title="Tap for a warm reminder">
@@ -323,17 +339,526 @@
       <button type="button" class="tab-btn" data-tab="today">Today</button>
     </nav>
 
-    <section id="panel"></section>
+    <section id="panel">
+      <div class="card">
+        <p>Loading Static &amp; Stillness…</p>
+      </div>
+    </section>
   </main>
 
   <script>
+    window.addEventListener("error", function (e) {
+      var box = document.getElementById("errBox");
+      if (box) {
+        box.style.display = "block";
+        box.textContent = "Script error: " + (e.message || "Unknown error");
+      }
+    });
+
     (function () {
-      const STORAGE_KEY = "static_stillness_v4_1";
-      const SCENE_LABELS = {
+      var STORAGE_KEY = "static_stillness_v4_2";
+      var SCENE_LABELS = {
         beach: "Beach",
         mountains: "Mountains",
         campfire: "Campfire",
         porch: "Porch",
         forest: "Forest"
       };
+
+      var defaultState = {
+        totalResets: 0,
+        days: {},
+        supporter: {
+          name: "Your Anchor",
+          reminder: "You are loved unconditionally—even on loud, messy days.",
+          photoData: ""
+        },
+        safePlace: {
+          mode: "stock",
+          scene: "beach",
+          photoData: ""
+        }
+      };
+
+      function cloneDefaultState() {
+        return {
+          totalResets: 0,
+          days: {},
+          supporter: Object.assign({}, defaultState.supporter),
+          safePlace: Object.assign({}, defaultState.safePlace)
+        };
+      }
+
+      function todayKey() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function loadState() {
+        try {
+          var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (!raw || typeof raw !== "object") return cloneDefaultState();
+          var base = cloneDefaultState();
+          return {
+            totalResets: Number(raw.totalResets) || 0,
+            days: raw.days && typeof raw.days === "object" ? raw.days : {},
+            supporter: Object.assign({}, base.supporter, raw.supporter || {}),
+            safePlace: Object.assign({}, base.safePlace, raw.safePlace || {})
+          };
+        } catch (err) {
+          return cloneDefaultState();
+        }
+      }
+
+      var state = loadState();
+      var activeTab = "reset";
+      var currentRoute = "arrival";
+      var currentBranch = null;
+      var timerId = null;
+
+      function getTodayLog() {
+        var k = todayKey();
+        if (!state.days[k]) state.days[k] = { fight: 0, flight: 0, freeze: 0, resets: 0, moves: [] };
+        return state.days[k];
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          alert("That photo was too large to save locally. Try a smaller photo.");
+        }
+      }
+
+      function pulseSupporterCard() {
+        var card = document.getElementById("supporterCard");
+        card.classList.add("warm-pulse");
+        setTimeout(function () { card.classList.remove("warm-pulse"); }, 1200);
+      }
+
+      function renderSupporterAndPlace() {
+        var s = state.supporter;
+        var p = state.safePlace;
+        var card = document.getElementById("supporterCard");
+        var img = document.getElementById("supporterImg");
+        var placeholder = document.getElementById("photoPlaceholder");
+
+        document.getElementById("supporterLabel").textContent = s.name || "Your Anchor";
+        document.getElementById("supporterReminder").textContent = '"' + (s.reminder || defaultState.supporter.reminder) + '"';
+
+        if (s.photoData) {
+          img.src = s.photoData;
+          img.style.display = "block";
+          placeholder.style.display = "none";
+        } else {
+          img.removeAttribute("src");
+          img.style.display = "none";
+          placeholder.style.display = "block";
+        }
+
+        Object.keys(SCENE_LABELS).forEach(function (key) {
+          card.classList.remove("scene-" + key);
+        });
+
+        if (p.mode === "custom" && p.photoData) {
+          card.style.backgroundImage = 'url("' + p.photoData.replace(/"/g, "") + '")';
+          document.getElementById("safePlaceTag").textContent = "Safe place: Your photo";
+        } else {
+          var scene = SCENE_LABELS[p.scene] ? p.scene : "beach";
+          card.style.backgroundImage = "";
+          card.classList.add("scene-" + scene);
+          document.getElementById("safePlaceTag").textContent = "Safe place: " + SCENE_LABELS[scene];
+        }
+
+        document.querySelectorAll(".scene-btn[data-scene]").forEach(function (btn) {
+          btn.classList.toggle("active", p.mode === "stock" && p.scene === btn.dataset.scene);
+        });
+      }
+
+      function resizeImageToDataUrl(file, maxSize, quality) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            var img = new Image();
+            img.onload = function () {
+              var canvas = document.createElement("canvas");
+              var scale = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              var ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", quality));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      var supporterPanel = document.getElementById("supporterPanel");
+      var placePanel = document.getElementById("placePanel");
+      var nameInput = document.getElementById("nameInput");
+      var reminderInput = document.getElementById("reminderInput");
+      var photoInput = document.getElementById("photoInput");
+      var placePhotoInput = document.getElementById("placePhotoInput");
+
+      document.getElementById("toggleSupporterEdit").addEventListener("click", function () {
+        placePanel.classList.remove("open");
+        var isOpen = supporterPanel.classList.toggle("open");
+        if (isOpen) {
+          nameInput.value = state.supporter.name === "Your Anchor" ? "" : state.supporter.name;
+          reminderInput.value = state.supporter.reminder || "";
+        }
+      });
+
+      document.getElementById("togglePlaceEdit").addEventListener("click", function () {
+        supporterPanel.classList.remove("open");
+        placePanel.classList.toggle("open");
+      });
+
+      document.getElementById("closeSupporterBtn").addEventListener("click", function () { supporterPanel.classList.remove("open"); });
+      document.getElementById("closePlaceBtn").addEventListener("click", function () { placePanel.classList.remove("open"); });
+      document.getElementById("uploadPhotoBtn").addEventListener("click", function () { photoInput.click(); });
+      document.getElementById("uploadPlaceBtn").addEventListener("click", function () { placePhotoInput.click(); });
+
+      document.getElementById("photoTrigger").addEventListener("click", function () {
+        if (!state.supporter.photoData) {
+          placePanel.classList.remove("open");
+          supporterPanel.classList.add("open");
+        } else {
+          pulseSupporterCard();
+        }
+      });
+
+      photoInput.addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        resizeImageToDataUrl(file, 360, 0.8).then(function (dataUrl) {
+          state.supporter.photoData = dataUrl;
+          saveState();
+          renderSupporterAndPlace();
+          pulseSupporterCard();
+        }).catch(function () {
+          alert("Could not read that image.");
+        });
+        photoInput.value = "";
+      });
+
+      placePhotoInput.addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        resizeImageToDataUrl(file, 680, 0.72).then(function (dataUrl) {
+          state.safePlace.photoData = dataUrl;
+          state.safePlace.mode = "custom";
+          saveState();
+          renderSupporterAndPlace();
+          pulseSupporterCard();
+        }).catch(function () {
+          alert("Could not read that image.");
+        });
+        placePhotoInput.value = "";
+      });
+
+      document.querySelectorAll(".scene-btn[data-scene]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.safePlace.mode = "stock";
+          state.safePlace.scene = btn.dataset.scene;
+          saveState();
+          renderSupporterAndPlace();
+          pulseSupporterCard();
+        });
+      });
+
+      document.getElementById("removePhotoBtn").addEventListener("click", function () {
+        state.supporter.photoData = "";
+        saveState();
+        renderSupporterAndPlace();
+      });
+
+      document.getElementById("saveSupporterBtn").addEventListener("click", function () {
+        state.supporter.name = nameInput.value.trim() || "Your Anchor";
+        state.supporter.reminder = reminderInput.value.trim() || defaultState.supporter.reminder;
+        saveState();
+        renderSupporterAndPlace();
+        supporterPanel.classList.remove("open");
+        pulseSupporterCard();
+      });
+
+      var routes = {
+        arrival: {
+          body: ["Another spike doesn't mean you're back at zero. Pick the wave your body caught this time:"],
+          choices: [
+            { label: "Fight — sharp edge, tight jaw, urge to push back", target: "pause", branch: "fight" },
+            { label: "Flight — racing thoughts, tight chest, urge to bolt", target: "pause", branch: "flight" },
+            { label: "Freeze — heavy limbs, blank stare, checked out", target: "pause", branch: "freeze" }
+          ],
+          secondary: [
+            { label: "First-aid 10s pause only", target: "quickPause" },
+            { label: "About & wellness note", target: "about" }
+          ]
+        },
+        quickPause: {
+          body: ["No questions right now. Glance at your anchor and safe place for ten quiet seconds."],
+          timer: 10,
+          choices: [{ label: "Done for now → Closing", target: "closing" }],
+          back: "arrival"
+        },
+        pause: {
+          bodyByBranch: {
+            fight: "Adrenaline wants a fast strike. Drop your hands away from the screen for ten seconds so impulse isn't driving.",
+            flight: "Your radar is scanning for exits. Stay right where your feet are for ten seconds before deciding.",
+            freeze: "The circuit breaker tripped. You don't have to force energy—just let ten seconds be neutral."
+          },
+          timer: 10,
+          choices: [{ label: "Step back to observe", target: "observe" }],
+          back: "arrival"
+        },
+        observe: {
+          body: ["Zoom out one notch. Where is the loudest signal right now?"],
+          chips: {
+            fight: ["Jaw", "Shoulders", "Fists", "Voice tone"],
+            flight: ["Chest", "Breathing", "Eyes darting", "Restless legs"],
+            freeze: ["Eyelids", "Stomach", "Time blindness", "Numbness"]
+          },
+          choices: [{ label: "Pick a 5-minute move", target: "proceed" }],
+          back: "pause"
+        },
+        proceed: {
+          body: ["Choose one small, real-world move to hand your attention back to the room:"],
+          moves: [
+            "Say 'Let me get back to you on that'",
+            "Drink water or step by a window",
+            "Continue at 10% slower pace"
+          ],
+          target: "closing",
+          back: "observe"
+        },
+        closing: {
+          body: ["Even clunky pauses teach your nervous system that a spike can pass without a war."],
+          mantra: "This is a moment, not the whole story.",
+          after: "Look up, lock the screen if you can, and let the real room go first.",
+          secondary: [{ label: "Log another spike later", target: "arrival" }]
+        },
+        about: {
+          body: [
+            "Inspired by everyday mindfulness and distress-tolerance concepts for repeated, pocket-sized use.",
+            "Wellness note: Self-guided reflection only—not medical care, diagnosis, therapy, or crisis support."
+          ],
+          choices: [{ label: "Back to Reset", target: "arrival" }]
+        }
+      };
+
+      var lessons = [
+        { title: "Fight (Mobilization)", text: "Jaw clenching and urgency are protection signals, not proof you must win an argument right now." },
+        { title: "Flight (Scanning)", text: "Urges to escape peak when the brain overestimates danger. Naming plain objects restores orientation." },
+        { title: "Freeze (Dorsal Brake)", text: "Numbness is often an automatic energy-saver after overload. Tiny movements thaw without forcing hype." },
+        { title: "Why Safe Faces & Places Help", text: "Pairing unconditional love with a calm place gives your nervous system two anchors at once." }
+      ];
+
+      function clearTimer() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+      }
+
+      function renderPanel() {
+        clearTimer();
+        var panel = document.getElementById("panel");
+        document.querySelectorAll(".tab-btn").forEach(function (b) {
+          b.classList.toggle("active", b.dataset.tab === activeTab);
+        });
+
+        if (activeTab === "learn") {
+          panel.innerHTML = '<div class="card">' + lessons.map(function (l) {
+            return '<div class="lesson-item"><h3>' + l.title + '</h3><p style="margin:0">' + l.text + '</p></div>';
+          }).join("") + '</div>';
+          return;
+        }
+
+        if (activeTab === "today") {
+          var d = getTodayLog();
+          var topMove = d.moves.length ? d.moves[d.moves.length - 1] : "None logged yet today";
+          panel.innerHTML =
+            '<div class="card">' +
+              '<p class="muted-note">Today\'s quiet pattern (stored only on this device)</p>' +
+              '<div class="stats-grid">' +
+                '<div class="stat-box"><div class="stat-num">' + d.fight + '</div><div class="stat-label">Fight</div></div>' +
+                '<div class="stat-box"><div class="stat-num">' + d.flight + '</div><div class="stat-label">Flight</div></div>' +
+                '<div class="stat-box"><div class="stat-num">' + d.freeze + '</div><div class="stat-label">Freeze</div></div>' +
+              '</div>' +
+              '<p><strong>Resets today:</strong> ' + d.resets + '</p>' +
+              '<p><strong>Last real-world move:</strong> ' + topMove + '</p>' +
+              '<div class="row-actions">' +
+                '<button type="button" class="link-btn" id="resetLogBtn">Clear local history</button>' +
+              '</div>' +
+            '</div>';
+          document.getElementById("resetLogBtn").addEventListener("click", function () {
+            var keptS = state.supporter;
+            var keptP = state.safePlace;
+            state = cloneDefaultState();
+            state.supporter = keptS;
+            state.safePlace = keptP;
+            saveState();
+            renderPanel();
+          });
+          return;
+        }
+
+        var r = routes[currentRoute] || routes.arrival;
+        var card = document.createElement("div");
+        card.className = "card";
+
+        var lines = (r.bodyByBranch && currentBranch) ? [r.bodyByBranch[currentBranch]] : (r.body || []);
+        lines.forEach(function (t) {
+          var p = document.createElement("p");
+          p.textContent = t;
+          card.appendChild(p);
+        });
+
+        if (r.chips) {
+          var list = r.chips[currentBranch] || r.chips.fight;
+          var group = document.createElement("div");
+          group.className = "chip-group";
+          list.forEach(function (label) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "chip";
+            btn.textContent = label;
+            btn.addEventListener("click", function () { btn.classList.toggle("selected"); });
+            group.appendChild(btn);
+          });
+          card.appendChild(group);
+        }
+
+        if (r.timer) {
+          var startBtn = document.createElement("button");
+          startBtn.type = "button";
+          startBtn.className = "choice";
+          startBtn.textContent = "Start " + r.timer + "-second pause";
+          var track = document.createElement("div");
+          track.className = "progress-track";
+          var fill = document.createElement("div");
+          fill.className = "progress-fill";
+          track.appendChild(fill);
+          var status = document.createElement("div");
+          status.className = "muted-note";
+
+          var nextBtnRef = null;
+          startBtn.addEventListener("click", function () {
+            startBtn.disabled = true;
+            pulseSupporterCard();
+            var s = 0;
+            status.textContent = "Breathing… " + r.timer + "s";
+            timerId = setInterval(function () {
+              s += 1;
+              fill.style.width = Math.min(100, (s / r.timer) * 100) + "%";
+              if (s >= r.timer) {
+                clearTimer();
+                status.textContent = "Pause complete.";
+                if (nextBtnRef) nextBtnRef.disabled = false;
+              } else {
+                status.textContent = "Breathing… " + (r.timer - s) + "s";
+              }
+            }, 1000);
+          });
+
+          card.appendChild(startBtn);
+          card.appendChild(track);
+          card.appendChild(status);
+
+          if (r.choices && r.choices[0]) {
+            var c = r.choices[0];
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "choice";
+            b.textContent = c.label;
+            b.addEventListener("click", function () { currentRoute = c.target; renderPanel(); });
+            card.appendChild(b);
+            nextBtnRef = b;
+          }
+        } else if (r.moves) {
+          r.moves.forEach(function (m) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "choice";
+            b.textContent = m;
+            b.addEventListener("click", function () {
+              var d = getTodayLog();
+              d.moves.push(m);
+              d.resets += 1;
+              state.totalResets += 1;
+              saveState();
+              pulseSupporterCard();
+              currentRoute = r.target;
+              renderPanel();
+            });
+            card.appendChild(b);
+          });
+        } else if (r.choices) {
+          r.choices.forEach(function (c) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "choice";
+            b.textContent = c.label;
+            b.addEventListener("click", function () {
+              if (c.branch) {
+                currentBranch = c.branch;
+                var d = getTodayLog();
+                d[c.branch] += 1;
+                saveState();
+              }
+              currentRoute = c.target;
+              renderPanel();
+            });
+            card.appendChild(b);
+          });
+        }
+
+        if (r.mantra) {
+          var mEl = document.createElement("p");
+          mEl.className = "mantra";
+          mEl.textContent = r.mantra;
+          card.appendChild(mEl);
+        }
+        if (r.after) {
+          var aEl = document.createElement("p");
+          aEl.textContent = r.after;
+          card.appendChild(aEl);
+        }
+
+        var nav = document.createElement("div");
+        nav.className = "row-actions";
+        if (r.back) {
+          var back = document.createElement("button");
+          back.type = "button";
+          back.className = "link-btn";
+          back.textContent = "← Back";
+          back.addEventListener("click", function () { currentRoute = r.back; renderPanel(); });
+          nav.appendChild(back);
+        }
+        (r.secondary || []).forEach(function (sec) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "link-btn";
+          btn.textContent = sec.label;
+          btn.addEventListener("click", function () { currentRoute = sec.target; renderPanel(); });
+          nav.appendChild(btn);
+        });
+        if (nav.childNodes.length) card.appendChild(nav);
+
+        panel.innerHTML = "";
+        panel.appendChild(card);
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeTab = btn.dataset.tab;
+          renderPanel();
+        });
+      });
+
+      renderSupporterAndPlace();
+      renderPanel();
+    })();
+  </script>
+</body>
 </html>
