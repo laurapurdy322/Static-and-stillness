@@ -14,6 +14,8 @@
       --link-border: rgba(215, 226, 221, 0.25);
       --link-border-hover: rgba(215, 226, 221, 0.55);
       --link-text: #d7e2dd;
+      --accent: rgba(154, 194, 180, 0.55);
+      --accent-soft: rgba(154, 194, 180, 0.16);
     }
 
     * {
@@ -75,14 +77,95 @@
       border: 1px solid var(--link-border);
       border-radius: 10px;
       cursor: pointer;
-      transition: background-color 250ms ease, border-color 250ms ease;
+      transition: background-color 250ms ease, border-color 250ms ease, opacity 250ms ease;
     }
 
-    button.choice:hover,
-    button.choice:focus-visible {
+    button.choice:hover:not(:disabled),
+    button.choice:focus-visible:not(:disabled) {
       background-color: var(--link-bg-hover);
       border-color: var(--link-border-hover);
       outline: none;
+    }
+
+    button.choice:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    button.choice.primary-action {
+      text-align: center;
+      background-color: var(--accent-soft);
+      border-color: rgba(154, 194, 180, 0.4);
+    }
+
+    /* Interactive toggle chips */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 1.25rem 0 0.5rem;
+    }
+
+    button.chip {
+      padding: 0.55rem 0.95rem;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.9rem;
+      color: var(--link-text);
+      background-color: var(--link-bg);
+      border: 1px solid var(--link-border);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 200ms ease, border-color 200ms ease, transform 150ms ease;
+    }
+
+    button.chip:hover,
+    button.chip:focus-visible {
+      background-color: var(--link-bg-hover);
+      border-color: var(--link-border-hover);
+      outline: none;
+    }
+
+    button.chip.selected {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: #f2efe9;
+    }
+
+    .chip-hint {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    /* 10-second pause bar */
+    .pause-box {
+      margin: 1.5rem 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.85rem;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background-color: var(--accent);
+      border-radius: 999px;
+      transition: width 1000ms linear;
+    }
+
+    .pause-status {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.6rem;
+      min-height: 1.3em;
     }
 
     button.secondary {
@@ -105,6 +188,13 @@
       outline: none;
     }
 
+    .nav-row {
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
     @keyframes gentleFadeIn {
       from {
         opacity: 0;
@@ -120,7 +210,9 @@
       .passage {
         animation: none;
       }
-      button.choice {
+      button.choice,
+      button.chip,
+      .progress-fill {
         transition: none;
       }
     }
@@ -148,27 +240,45 @@
           "The urge right now is fast and loud: fix it, argue back, clear the air immediately.",
           "For the next ten seconds, freeze that impulse. Let your hands drop off the keyboard or away from your phone screen. You aren't saying no to the problem—you're just refusing to let adrenaline drive."
         ],
+        pauseTimer: {
+          seconds: 10,
+          buttonLabel: "Start 10-second pause",
+          doneLabel: "Pause complete. Ready when you are."
+        },
         choices: [
           { label: "Take one step back", target: "observe" }
-        ]
+        ],
+        backTarget: "arrival"
       },
       flightPause: {
         paragraphs: [
           "Everything inside you wants an exit ramp—leave the room, close the tab, disappear from the conversation.",
           "You don't have to stay forever. Just pause right where your feet are for ten seconds. Don't run from the feeling while it's wearing the steering wheel."
         ],
+        pauseTimer: {
+          seconds: 10,
+          buttonLabel: "Start 10-second pause",
+          doneLabel: "Pause complete. Ready when you are."
+        },
         choices: [
           { label: "Take one step back", target: "observe" }
-        ]
+        ],
+        backTarget: "arrival"
       },
       freezePause: {
         paragraphs: [
           "Your brain hit the mute switch. Everything feels foggy, heavy, or far away.",
           "You don't have to snap out of it or pretend you're energized. Just pause and let the quiet be neutral for ten seconds instead of a trap."
         ],
+        pauseTimer: {
+          seconds: 10,
+          buttonLabel: "Start 10-second pause",
+          doneLabel: "Pause complete. Ready when you are."
+        },
         choices: [
           { label: "Take one step back", target: "observe" }
-        ]
+        ],
+        backTarget: "arrival"
       },
       observe: {
         paragraphs: [
@@ -179,31 +289,47 @@
           { label: "My body (heart racing, tight throat, heavy shoulders)", target: "checkBody" },
           { label: "My thoughts (a loop, a worst-case story, an argument)", target: "checkThoughts" },
           { label: "The room around me (noise, people, pressure)", target: "checkRoom" }
-        ]
+        ],
+        backTarget: "arrival"
       },
       checkBody: {
         paragraphs: [
-          "Pick one spot that's holding tension—jaw, shoulders, stomach, hands. Exhale once and let it drop by just 10%. Not completely relaxed. Just 10% softer."
+          "Tap the spots that are holding tension right now. Exhale once and let each one drop by just 10%—not completely relaxed, just softer."
         ],
+        chips: {
+          hint: "Tap one or more as you soften them:",
+          items: ["Jaw", "Shoulders", "Neck", "Chest", "Stomach", "Hands"]
+        },
         choices: [
           { label: "What's the smallest wise move?", target: "proceed" }
-        ]
+        ],
+        backTarget: "observe"
       },
       checkThoughts: {
         paragraphs: [
           'Notice the loudest sentence playing in your head right now. Put the words "I notice I\'m having the thought that..." in front of it. It\'s a radio broadcast, not a courtroom verdict.'
         ],
+        chips: {
+          hint: "Tap what fits the loop right now:",
+          items: ["Worst-case story", "Replaying a conversation", "All-or-nothing", "Urgent fix-it urge", "Self-blame"]
+        },
         choices: [
           { label: "What's the smallest wise move?", target: "proceed" }
-        ]
+        ],
+        backTarget: "observe"
       },
       checkRoom: {
         paragraphs: [
-          "Name one plain, boring detail in front of you—a chair leg, a smudge on the glass, a color on the wall. That's the actual present moment. Everything else is a projection."
+          "Tap three plain, boring things you can notice right now without judging them. That's the actual present moment. Everything else is a projection."
         ],
+        chips: {
+          hint: "Tap as you spot them around you:",
+          items: ["A flat surface", "A shadow or light", "A quiet sound", "Temperature on my skin", "My feet on the floor", "Something blue or green"]
+        },
         choices: [
           { label: "What's the smallest wise move?", target: "proceed" }
-        ]
+        ],
+        backTarget: "observe"
       },
       proceed: {
         paragraphs: [
@@ -214,7 +340,8 @@
           { label: 'Say "Let me get back to you on that"', target: "endDelay" },
           { label: "Do one quiet reset (water, exhale, step outside)", target: "endReset" },
           { label: "Keep going, just 10% slower", target: "endSlower" }
-        ]
+        ],
+        backTarget: "observe"
       },
       endDelay: {
         paragraphs: [
@@ -245,7 +372,8 @@
           "You don't have to handle the whole afternoon with perfect grace—just this next breath, then the next honest choice. Even clunky pauses count."
         ],
         mantra: "This is a moment, not the whole story.",
-        afterMantra: "Look up, set the screen down, and let the real room go first."
+        afterMantra: "Look up, set the screen down, and let the real room go first.",
+        secondary: { label: "Need another reset? Start over", target: "arrival" }
       },
       about: {
         paragraphs: [
@@ -260,8 +388,17 @@
     };
 
     const app = document.getElementById("app");
+    let activeTimer = null;
+
+    function clearActiveTimer() {
+      if (activeTimer) {
+        clearInterval(activeTimer);
+        activeTimer = null;
+      }
+    }
 
     function render(key) {
+      clearActiveTimer();
       const data = passages[key];
       const container = document.createElement("section");
       container.className = "passage";
@@ -285,6 +422,79 @@
         container.appendChild(p);
       }
 
+      // Optional interactive chip buttons
+      if (data.chips) {
+        const group = document.createElement("div");
+        group.className = "chip-group";
+        data.chips.items.forEach((label) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip";
+          chip.setAttribute("aria-pressed", "false");
+          chip.textContent = label;
+          chip.addEventListener("click", () => {
+            const isSelected = chip.classList.toggle("selected");
+            chip.setAttribute("aria-pressed", String(isSelected));
+          });
+          group.appendChild(chip);
+        });
+        container.appendChild(group);
+
+        const hint = document.createElement("p");
+        hint.className = "chip-hint";
+        hint.textContent = data.chips.hint;
+        container.appendChild(hint);
+      }
+
+      // Optional 10-second interactive pause bar
+      let nextButtons = [];
+      if (data.pauseTimer) {
+        const box = document.createElement("div");
+        box.className = "pause-box";
+
+        const startBtn = document.createElement("button");
+        startBtn.type = "button";
+        startBtn.className = "choice primary-action";
+        startBtn.textContent = data.pauseTimer.buttonLabel;
+
+        const track = document.createElement("div");
+        track.className = "progress-track";
+        const fill = document.createElement("div");
+        fill.className = "progress-fill";
+        track.appendChild(fill);
+
+        const status = document.createElement("div");
+        status.className = "pause-status";
+        status.textContent = "";
+
+        box.appendChild(startBtn);
+        box.appendChild(track);
+        box.appendChild(status);
+        container.appendChild(box);
+
+        startBtn.addEventListener("click", () => {
+          startBtn.disabled = true;
+          let elapsed = 0;
+          const total = data.pauseTimer.seconds;
+          status.textContent = `Breathing gently… ${total}s left`;
+
+          activeTimer = setInterval(() => {
+            elapsed += 1;
+            const pct = Math.min(100, (elapsed / total) * 100);
+            fill.style.width = `${pct}%`;
+
+            const remaining = total - elapsed;
+            if (remaining > 0) {
+              status.textContent = `Breathing gently… ${remaining}s left`;
+            } else {
+              clearActiveTimer();
+              status.textContent = data.pauseTimer.doneLabel;
+              nextButtons.forEach((b) => (b.disabled = false));
+            }
+          }, 1000);
+        });
+      }
+
       if (data.choices && data.choices.length) {
         const choicesWrap = document.createElement("div");
         choicesWrap.className = "choices";
@@ -295,17 +505,34 @@
           btn.textContent = choice.label;
           btn.addEventListener("click", () => render(choice.target));
           choicesWrap.appendChild(btn);
+          nextButtons.push(btn);
         });
         container.appendChild(choicesWrap);
       }
 
-      if (data.secondary) {
-        const sec = document.createElement("button");
-        sec.type = "button";
-        sec.className = "secondary";
-        sec.textContent = data.secondary.label;
-        sec.addEventListener("click", () => render(data.secondary.target));
-        container.appendChild(sec);
+      if (data.secondary || data.backTarget) {
+        const navRow = document.createElement("div");
+        navRow.className = "nav-row";
+
+        if (data.backTarget) {
+          const back = document.createElement("button");
+          back.type = "button";
+          back.className = "secondary";
+          back.textContent = "← Back";
+          back.addEventListener("click", () => render(data.backTarget));
+          navRow.appendChild(back);
+        }
+
+        if (data.secondary) {
+          const sec = document.createElement("button");
+          sec.type = "button";
+          sec.className = "secondary";
+          sec.textContent = data.secondary.label;
+          sec.addEventListener("click", () => render(data.secondary.target));
+          navRow.appendChild(sec);
+        }
+
+        container.appendChild(navRow);
       }
 
       app.innerHTML = "";
